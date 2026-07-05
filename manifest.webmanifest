@@ -1,0 +1,17 @@
+{
+  "name": "Le carnet d'évolution",
+  "short_name": "Carnet",
+  "description": "Chaque axe de ta vie est une forme qui grandit avec tes gestes. Habitudes, journal du soir, sceau du jour.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2ecdf",
+  "theme_color": "#f2ecdf",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

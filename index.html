@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2ecdf">
+<title>Le carnet d'évolution</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   LE CARNET D'ÉVOLUTION · v2 « L'Atelier »
+   Direction Géométrie, reconstruite : encre franche, ombres dures,
+   thème qui suit la journée (papier le jour, encre le soir).
+   ===================================================================== */
+:root{
+  --paper:#f2ecdf; --card:#faf5ea; --ink:#1c1914; --ink2:#4a4338;
+  --mut:#96896f; --mut2:#ab9f85; --line:#1c1914;
+  --hair:rgba(28,25,20,.14); --hair2:rgba(28,25,20,.07);
+  --le:#3f7d56; --sp:#b05a3e; --lg:#66823c; --cr:#a84e78; --pr:#5f60a8;
+  --ap:#93743a; --ma:#37817d; --sc:#41729f; --so:#8f5699;
+  --danger:#a8503e; --gold:#93743a;
+  --shadow:4px 4px 0 rgba(28,25,20,.9);
+  --shadow-s:3px 3px 0 rgba(28,25,20,.9);
+  --out:cubic-bezier(.16,1,.3,1);
+}
+[data-theme="dark"]{
+  --paper:#16130d; --card:#201c14; --ink:#ece4d1; --ink2:#c9bfa9;
+  --mut:#8d8168; --mut2:#6e644f; --line:#ece4d1;
+  --hair:rgba(236,228,209,.18); --hair2:rgba(236,228,209,.08);
+  --shadow:4px 4px 0 rgba(236,228,209,.85);
+  --shadow-s:3px 3px 0 rgba(236,228,209,.85);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{background:#dcd7c9;font-family:'Space Grotesk',sans-serif;color:var(--ink);
+  -webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center}
+button{font-family:inherit;border:none;background:none;padding:0;cursor:pointer;color:inherit;text-align:left;font-size:inherit}
+textarea,input,select{font-family:inherit;color:var(--ink)}
+.mono{font-family:'Space Mono',monospace}
+.serif{font-family:'Instrument Serif',serif;font-weight:400}
+.tag{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--mut)}
+.sect{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mut);margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+.sect::after{content:"";flex:1;height:1px;background:var(--hair)}
+
+/* ---------- shell ---------- */
+#phone{width:100%;max-width:412px;height:100dvh;max-height:920px;background:var(--paper);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 10px 46px rgba(0,0,0,.20);transition:background .5s;
+  background-image:linear-gradient(var(--hair2) 1px,transparent 1px);
+  background-size:100% 28px}
+@media(min-width:480px){#phone{height:min(880px,94dvh)}}
+#statusbar{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 0;
+  font-family:'Space Mono',monospace;font-size:11px;color:var(--mut);flex:none}
+#statusbar button{font-family:'Space Mono',monospace;font-size:11px;color:var(--mut);letter-spacing:.08em}
+#screens{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:18px 22px 34px;display:none;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{display:block}
+
+/* ---------- nav ---------- */
+#nav{flex:none;display:flex;border-top:2px solid var(--line);background:var(--paper);z-index:5;transition:background .5s}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:12px 0 13px;font-family:'Space Mono',monospace;font-size:9px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+#nav .nshape{width:15px;height:15px;display:flex;align-items:center;justify-content:center;opacity:.4;transition:opacity .2s,transform .35s var(--out)}
+#nav button.on{color:var(--ink)}
+#nav button.on .nshape{opacity:1;transform:translateY(-2px) scale(1.2)}
+
+/* ---------- wipe ---------- */
+#wipe{position:absolute;inset:0;background:var(--sp);z-index:40;transform:translateX(-115%);pointer-events:none}
+#wipe.go{animation:wipe .58s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes wipe{0%{transform:translateX(-115%)}45%{transform:translateX(0)}55%{transform:translateX(0)}100%{transform:translateX(115%)}}
+
+/* ---------- splash ---------- */
+#splash{position:absolute;inset:0;background:var(--paper);z-index:70;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;transition:opacity .45s}
+#splash.off{opacity:0;pointer-events:none}
+@keyframes seqpulse{0%,70%,100%{transform:scale(.45);opacity:.25}35%{transform:scale(1);opacity:1}}
+.seq{display:flex;gap:14px;align-items:center;height:60px}
+.seq>*{animation:seqpulse 1.4s ease-in-out infinite}
+
+/* ---------- blocs construits ---------- */
+.block{border:2px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.btn{border:2px solid var(--line);background:var(--card);box-shadow:var(--shadow-s);
+  padding:11px 16px;font-size:14px;transition:transform .12s,box-shadow .12s;display:inline-flex;align-items:center;gap:9px}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.btn.ink{background:var(--ink);color:var(--paper)}
+[data-theme="dark"] .btn.ink{background:var(--ink);color:#16130d}
+
+/* ---------- JOUR ---------- */
+.dayhead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+.dayhead .n{font-family:'Instrument Serif',serif;font-size:64px;line-height:.86;letter-spacing:-.01em}
+.dayhead .meta{text-align:right;padding-bottom:6px}
+.dayhead .pct{font-family:'Instrument Serif',serif;font-size:26px;line-height:1}
+/* la chaîne du jour : signature */
+.chain{display:flex;gap:10px;align-items:center;margin:18px 0 4px;padding:14px;border:2px solid var(--line);
+  background:var(--card);box-shadow:var(--shadow);overflow-x:auto;scrollbar-width:none}
+.chain::-webkit-scrollbar{display:none}
+.chain .cell{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;position:relative}
+.chain .lk{flex:none;width:14px;height:2px;background:var(--hair)}
+.chain .lk.on{background:var(--ink)}
+.chain .cell .fillin{animation:popin .45s var(--out)}
+@keyframes popin{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.intent{margin:20px 0 4px;display:flex;gap:13px;align-items:flex-start}
+.intent .q{font-family:'Instrument Serif',serif;font-style:italic;font-size:21px;line-height:1.25}
+
+.firstcard{display:block;width:100%;background:var(--ink);color:var(--paper);border:2px solid var(--line);
+  box-shadow:var(--shadow);padding:18px;position:relative;overflow:hidden;margin-top:18px}
+[data-theme="dark"] .firstcard{color:#16130d}
+.firstcard .k{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;opacity:.75;margin-bottom:8px}
+.firstcard .t{font-family:'Instrument Serif',serif;font-size:26px;line-height:1.08}
+.firstcard .row{display:flex;gap:12px;align-items:center;margin-top:14px}
+.firstcard .hint{flex:1;font-size:13px;opacity:.8}
+
+.hrow{display:flex;gap:13px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair2);width:100%}
+.hrow .shape{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:2px solid transparent}
+.hrow .name{flex:1;font-size:15px;transition:color .3s}
+.hrow .sub2{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut2);margin-top:2px}
+.hrow .p{font-family:'Space Mono',monospace;font-size:11px;color:var(--mut);position:relative;width:34px;text-align:right}
+.hrow.done .name{text-decoration:line-through;color:var(--mut)}
+.hrow .fbtn{flex:none;font-family:'Space Mono',monospace;font-size:10px;color:var(--mut);border:1px solid var(--hair);
+  padding:5px 8px;letter-spacing:.06em}
+.fly{position:absolute;right:0;top:-2px;font-family:'Space Mono',monospace;font-weight:700;font-size:16px;color:var(--le);opacity:0;pointer-events:none}
+.fly.go{animation:pts 1s var(--out) forwards}
+@keyframes pts{0%{opacity:0;transform:translateY(6px)}25%{opacity:1;transform:translateY(-4px)}70%{opacity:1;transform:translateY(-16px)}100%{opacity:0;transform:translateY(-26px)}}
+@keyframes checkpop{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+.checkmark{animation:checkpop .4s var(--out)}
+
+.repair{margin-top:18px;border:2px dashed var(--danger);padding:14px 16px;background:transparent}
+.repair .t{font-size:14px;line-height:1.45;color:var(--ink2)}
+
+.resist{display:flex;gap:12px;flex-wrap:wrap}
+.resist button{flex:1;min-width:150px;border:2px solid var(--line);background:var(--card);box-shadow:var(--shadow-s);
+  padding:12px;transition:all .2s}
+.resist button.done{background:var(--le);color:#f2f6f0;border-color:var(--line)}
+.resist button .rp{font-family:'Space Mono',monospace;font-size:12px;margin-top:5px;display:block;opacity:.8}
+
+/* ---------- AXES ---------- */
+.constel{position:relative;height:352px;margin:16px 0 6px}
+@keyframes assemble{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.axnode{position:absolute;text-align:center;background:none;opacity:0}
+.axnode.in{animation:assemble .55s var(--out) forwards}
+.axnode .flo{animation:floaty 4.8s ease-in-out infinite;display:flex;justify-content:center}
+.axnode .cap{font-family:'Space Mono',monospace;font-size:9px;color:var(--mut);margin-top:6px}
+.prio{display:flex;gap:10px}
+.prio button{flex:1;display:flex;align-items:center;gap:9px;border:2px solid var(--line);background:var(--card);
+  box-shadow:var(--shadow-s);padding:10px;font-size:13px}
+
+/* ---------- AXE DÉTAIL ---------- */
+.axhead{margin:-18px -22px 0;padding:20px 24px 22px;position:relative;overflow:hidden;color:#fdfcf8;border-bottom:2px solid var(--line)}
+.axhead .stat .v{font-family:'Instrument Serif',serif;font-size:30px;line-height:1}
+.axhead .stat .k{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.backbtn{display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:10px;
+  letter-spacing:.12em;text-transform:uppercase;opacity:.9;margin-bottom:14px}
+.note{border:2px solid var(--line);background:var(--card);box-shadow:var(--shadow-s);padding:12px 14px;
+  font-size:15px;line-height:1.5;color:var(--ink2);width:100%;min-height:84px;resize:none;outline:none}
+.badge{width:50px;height:50px;display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-size:18px;border:2px solid var(--line)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:58px;border-bottom:2px solid var(--line);padding-bottom:0}
+.bars>div{flex:1;transform-origin:bottom;animation:growup .7s var(--out) backwards}
+@keyframes growup{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* ---------- HABITUDE ---------- */
+.gainloss{display:flex;margin-top:24px;border:2px solid var(--line);box-shadow:var(--shadow)}
+.gainloss>div{flex:1;padding:16px;position:relative;overflow:hidden;color:#fdfcf8}
+.gainloss .k{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.gainloss .t{font-size:14px;line-height:1.45}
+.cost{margin-top:20px;padding:13px 16px;border:2px dashed var(--danger);display:flex;align-items:center;gap:14px}
+.cost .n{font-family:'Instrument Serif',serif;font-size:36px;color:var(--danger);line-height:1}
+.bigcta{margin-top:20px;display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--paper);
+  border:2px solid var(--line);box-shadow:var(--shadow);padding:15px 17px;width:100%;transition:transform .12s,box-shadow .12s}
+[data-theme="dark"] .bigcta{color:#16130d}
+.bigcta:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.bigcta .box{width:22px;height:22px;border:2px solid currentColor;flex:none;display:flex;align-items:center;justify-content:center}
+
+/* ---------- JOURNAL ---------- */
+.jcard{border:2px solid var(--line);box-shadow:var(--shadow);background:var(--ap);color:#f9f4e8;padding:18px;position:relative;overflow:hidden}
+.jcard textarea{width:100%;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.3);
+  color:#f9f4e8;font-size:14px;line-height:1.5;padding:10px 12px;min-height:92px;resize:vertical;outline:none}
+.jcard textarea::placeholder{color:rgba(249,244,232,.55)}
+.jpast{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--hair2)}
+.sealrow{margin-top:16px;display:flex;gap:12px;align-items:center}
+
+/* ---------- ÉVOLUTION ---------- */
+.review{border:2px solid var(--line);box-shadow:var(--shadow);background:var(--card);padding:16px}
+.review .big{font-family:'Instrument Serif',serif;font-size:40px;line-height:1}
+.valrow .lbl2{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.valrow .cells{display:flex;gap:2px}
+.valrow .cells>div{flex:1;height:16px;background:var(--hair2)}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:3px}
+.heat>div{aspect-ratio:1;background:var(--hair2)}
+.heat>div.sealed{outline:1.5px solid var(--ink);outline-offset:-1.5px}
+.strates{display:flex;align-items:flex-end;gap:10px;height:140px;border-bottom:2px solid var(--line)}
+.strates>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;transform-origin:bottom;animation:growup .8s var(--out) backwards}
+.mois{display:flex;gap:10px;margin-top:6px}
+.mois>div{flex:1;text-align:center;font-family:'Space Mono',monospace;font-size:9px;color:var(--mut2)}
+.jalons{display:flex;flex-direction:column;border-left:2px solid var(--line);padding-left:18px;margin-left:4px}
+.jalon{position:relative;padding:0 0 14px}
+.jalon .dot{position:absolute;left:-25px;top:3px;width:11px;height:11px;display:flex;align-items:center;justify-content:center}
+.jalon .d{font-family:'Space Mono',monospace;font-size:9px;color:var(--mut2)}
+.jalon .t{font-size:15px}
+
+/* ---------- COMPAGNON ---------- */
+#scr-compagnon{padding:0;display:none;flex-direction:column}
+#scr-compagnon.active{display:flex}
+.chead{padding:16px 22px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:12px;flex:none}
+.chead .avatar{width:32px;height:32px;border:4px solid var(--ink);border-radius:50%;flex:none}
+#chat{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+#chat::-webkit-scrollbar{display:none}
+.msg{display:flex;gap:10px;align-items:flex-start;animation:msgin .35s var(--out) backwards}
+@keyframes msgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg .avatar2{width:22px;height:22px;border:3px solid var(--ink);border-radius:50%;flex:none;margin-top:2px}
+.msg .bub{max-width:82%;background:var(--card);border:2px solid var(--line);padding:11px 14px;font-size:15px;line-height:1.45}
+.msg.me{justify-content:flex-end}
+.msg.me .bub{background:var(--ink);color:var(--paper);border-color:var(--line)}
+[data-theme="dark"] .msg.me .bub{color:#16130d}
+.typing{display:flex;gap:6px;padding:13px 14px;background:var(--card);border:2px solid var(--line)}
+.typing i{width:7px;height:7px;background:var(--mut);border-radius:50%;animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.cinput{padding:13px 18px;border-top:2px solid var(--line);display:flex;gap:10px;align-items:center;flex:none;background:var(--paper)}
+.cinput input{flex:1;border:2px solid var(--line);padding:11px 14px;font-size:14px;background:var(--card);outline:none}
+.cinput button{width:46px;height:46px;background:var(--ink);flex:none;display:flex;align-items:center;justify-content:center;border:2px solid var(--line)}
+.cinput button div{width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:12px solid var(--paper)}
+[data-theme="dark"] .cinput button div{border-left-color:#16130d}
+.proposal{margin-top:8px;border:2px solid var(--line);box-shadow:var(--shadow-s);background:var(--card);padding:12px 14px}
+.proposal .actions{display:flex;gap:8px;margin-top:10px}
+.axpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.axpick button{display:flex;align-items:center;gap:7px;border:2px solid var(--line);background:var(--card);padding:7px 10px;font-size:13px}
+
+/* ---------- FOCUS (mode chronométré) ---------- */
+#focus{position:absolute;inset:0;z-index:55;background:#16130d;color:#ece4d1;display:none;
+  flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+#focus.show{display:flex}
+@property --fp{syntax:"<percentage>";inherits:false;initial-value:0%}
+.fring{width:200px;height:200px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:conic-gradient(var(--fc,#3f7d56) 0 var(--fp),rgba(236,228,209,.12) var(--fp) 100%);transition:--fp 1s linear}
+.fring>div{width:168px;height:168px;border-radius:50%;background:#16130d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#ftime{font-family:'Space Mono',monospace;font-size:34px;letter-spacing:.04em}
+#focus .fname{font-family:'Instrument Serif',serif;font-size:28px;margin-top:22px;line-height:1.1}
+#focus .fwhy{font-family:'Instrument Serif',serif;font-style:italic;font-size:16px;color:#a89d84;margin-top:10px;max-width:290px;line-height:1.4}
+#focus .fbtns{display:flex;gap:12px;margin-top:28px}
+#focus .fbtns button{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  border:2px solid #ece4d1;padding:11px 18px;color:#ece4d1}
+#focus .fbtns button.go{background:#ece4d1;color:#16130d}
+
+/* ---------- SCEAU ---------- */
+#sealov{position:absolute;inset:0;z-index:56;background:rgba(22,19,13,.95);display:none;
+  flex-direction:column;align-items:center;justify-content:center;color:#ece4d1}
+#sealov.show{display:flex}
+@keyframes stamp{0%{transform:scale(2.4) rotate(20deg);opacity:0}55%{transform:scale(.92) rotate(0);opacity:1}75%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes burst{0%{transform:scale(.4);opacity:0}30%{opacity:.5}100%{transform:scale(2.2);opacity:0}}
+#sealov .wrap{position:relative;width:170px;height:170px;display:flex;align-items:center;justify-content:center}
+#sealov .b{position:absolute;width:120px;height:120px;border:2px solid var(--ap);transform:rotate(45deg);animation:burst 1.3s ease-out}
+#sealov .stampo{width:110px;height:110px;background:var(--ap);transform:rotate(45deg);display:flex;align-items:center;justify-content:center;animation:stamp .8s var(--out)}
+#sealov .stampo span{transform:rotate(-45deg);font-family:'Instrument Serif',serif;font-size:30px;color:#f9f4e8}
+#sealov .cap{font-family:'Instrument Serif',serif;font-style:italic;font-size:22px;margin-top:22px}
+#sealov .ok{margin-top:24px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(236,228,209,.5);padding:10px 20px;color:#ece4d1}
+
+/* ---------- RÉCOMPENSE ---------- */
+#reward{position:absolute;inset:0;background:rgba(22,19,13,.94);z-index:50;display:none;
+  flex-direction:column;align-items:center;justify-content:center}
+#reward.show{display:flex}
+@keyframes badgepop{0%{transform:scale(0) rotate(-40deg);opacity:0}55%{transform:scale(1.18) rotate(0);opacity:1}100%{transform:scale(1) rotate(0)}}
+#reward .wrap{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center}
+#reward .b1,#reward .b2{position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid var(--lg);animation:burst 1.4s ease-out}
+#reward .b2{border-color:var(--sp);animation-delay:.15s}
+#reward .medal{width:104px;height:104px;border-radius:50%;background:var(--lg);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f1f6f1;animation:badgepop .8s var(--out)}
+#reward .medal .n{font-family:'Instrument Serif',serif;font-size:36px;line-height:1}
+#reward .medal .k{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.1em;text-transform:uppercase}
+#reward .cap{font-family:'Instrument Serif',serif;font-style:italic;font-size:22px;color:#f1ece2;margin-top:18px;text-align:center;padding:0 30px}
+#reward .ok{margin-top:26px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a8c4b2;border:1px solid rgba(168,196,178,.5);padding:10px 20px}
+
+#toast{position:absolute;left:50%;bottom:88px;transform:translateX(-50%) translateY(20px);opacity:0;
+  background:var(--ink);color:var(--paper);font-family:'Space Mono',monospace;font-size:12px;
+  padding:9px 16px;z-index:45;transition:all .35s var(--out);pointer-events:none;border:2px solid var(--line)}
+[data-theme="dark"] #toast{color:#16130d}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* réglages */
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--hair2)}
+.setrow select{border:2px solid var(--line);background:var(--card);padding:8px 10px;font-size:14px;outline:none}
+.io{width:100%;border:2px solid var(--line);background:var(--card);font-family:'Space Mono',monospace;font-size:11px;
+  padding:10px;min-height:110px;resize:vertical;outline:none}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div id="statusbar">
+    <span id="clock">9:41</span>
+    <button onclick="go('reglages')" aria-label="Réglages">⚙ réglages</button>
+  </div>
+
+  <div id="screens">
+    <div class="screen active" id="scr-jour"></div>
+    <div class="screen" id="scr-axes"></div>
+    <div class="screen" id="scr-axe"></div>
+    <div class="screen" id="scr-habit"></div>
+    <div class="screen" id="scr-journal"></div>
+    <div class="screen" id="scr-evo"></div>
+    <div class="screen" id="scr-reglages"></div>
+    <div class="screen" id="scr-compagnon">
+      <div class="chead">
+        <div class="avatar"></div>
+        <div style="flex:1">
+          <div class="serif" style="font-size:22px;line-height:1">Le Compagnon</div>
+          <div class="tag" style="font-size:9px">miroir · ne décide pas pour toi</div>
+        </div>
+        <button class="tag" style="font-size:9px" onclick="go('jour')">fermer ✕</button>
+      </div>
+      <div id="chat"></div>
+      <div class="cinput">
+        <input id="chatInput" placeholder="Écris ta réponse…" autocomplete="off">
+        <button id="chatSend" aria-label="Envoyer"><div></div></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="nav">
+    <button data-go="jour" class="on"><div class="nshape" id="nv1"></div>Jour</button>
+    <button data-go="axes"><div class="nshape" id="nv2"></div>Axes</button>
+    <button data-go="journal"><div class="nshape" id="nv3"></div>Journal</button>
+    <button data-go="evo"><div class="nshape" id="nv4"></div>Évolution</button>
+  </div>
+
+  <div id="wipe"></div>
+  <div id="toast"></div>
+
+  <!-- FOCUS -->
+  <div id="focus">
+    <div class="fring" id="fring"><div>
+      <div id="fshape"></div>
+      <div id="ftime">20:00</div>
+    </div></div>
+    <div class="fname" id="fname"></div>
+    <div class="fwhy" id="fwhy"></div>
+    <div class="fbtns">
+      <button onclick="focusStop(false)">Abandonner</button>
+      <button id="fpause" onclick="focusPause()">Pause</button>
+      <button class="go" onclick="focusStop(true)">Terminer ✓</button>
+    </div>
+  </div>
+
+  <!-- SCEAU -->
+  <div id="sealov">
+    <div class="wrap"><div class="b"></div>
+      <div class="stampo"><span id="sealDay">J·47</span></div>
+    </div>
+    <div class="cap">Journée scellée.</div>
+    <button class="ok" onclick="hide('sealov')">Continuer</button>
+  </div>
+
+  <!-- RÉCOMPENSE -->
+  <div id="reward">
+    <div class="wrap"><div class="b1"></div><div class="b2"></div>
+      <div class="medal"><div class="n" id="rwN">7</div><div class="k" id="rwK">jours</div></div>
+    </div>
+    <div class="cap" id="rwCap"></div>
+    <button class="ok" onclick="hide('reward')">Continuer</button>
+  </div>
+
+  <!-- SPLASH -->
+  <div id="splash">
+    <div class="seq">
+      <div style="width:26px;height:26px;background:#3f7d56;animation-delay:0s"></div>
+      <div style="width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:24px solid #b05a3e;animation-delay:.16s"></div>
+      <div style="width:26px;height:26px;border-radius:50%;background:#41729f;animation-delay:.32s"></div>
+      <div style="width:24px;height:24px;background:#a84e78;transform:rotate(45deg);animation-delay:.48s"></div>
+    </div>
+    <div class="tag" style="margin-top:22px;font-size:11px">Ouverture du carnet…</div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   LE CARNET D'ÉVOLUTION · v2 « L'Atelier »
+   Un seul codebase : artefact Claude (window.storage), PWA Android
+   (localStorage + service worker), ou simple fichier local.
+   ===================================================================== */
+
+/* ---------- primitives ---------- */
+const SHAPES = {
+  square:  c=>`<div style="width:${c.s}px;height:${c.s}px;background:${c.f?c.c:'transparent'};border:2px solid ${c.c}"></div>`,
+  triangle:c=>c.f
+    ?`<div style="width:0;height:0;border-left:${c.s/2}px solid transparent;border-right:${c.s/2}px solid transparent;border-bottom:${c.s*.92}px solid ${c.c}"></div>`
+    :`<div style="width:${c.s}px;height:${c.s*.92}px;background:${c.c};clip-path:polygon(50% 0,100% 100%,0 100%,50% 0,50% 14%,10% 92%,90% 92%,50% 14%)"></div>`,
+  circle:  c=>`<div style="width:${c.s}px;height:${c.s}px;border-radius:50%;background:${c.f?c.c:'transparent'};border:2px solid ${c.c}"></div>`,
+  losange: c=>`<div style="width:${c.s*.82}px;height:${c.s*.82}px;background:${c.f?c.c:'transparent'};border:2px solid ${c.c};transform:rotate(45deg)"></div>`,
+  quart:   c=>`<div style="width:${c.s}px;height:${c.s}px;background:${c.f?c.c:'transparent'};border:2px solid ${c.c};border-radius:${c.s}px 0 0 0"></div>`,
+  demi:    c=>`<div style="width:${c.s}px;height:${c.s/2}px;background:${c.f?c.c:'transparent'};border:2px solid ${c.c};border-radius:${c.s}px ${c.s}px 0 0;border-bottom-width:2px"></div>`,
+  diamant: c=>`<div style="width:${c.s*.78}px;height:${c.s*.78}px;background:${c.f?c.c:'transparent'};border:2px solid ${c.c};transform:rotate(45deg)"></div>`,
+  anneau:  c=>`<div style="width:${c.s*.92}px;height:${c.s*.92}px;border:${Math.max(4,c.s*.2)}px solid ${c.c};border-radius:50%"></div>`,
+  croix:   c=>`<div style="width:${c.s}px;height:${c.s}px;background:linear-gradient(${c.c},${c.c}) center/100% 34% no-repeat,linear-gradient(${c.c},${c.c}) center/34% 100% no-repeat;${c.f?'':'opacity:.45'}"></div>`
+};
+function shape(id,s,filled=true){const a=AXES[id];return SHAPES[a.shape]({s:s||18,c:a.color,f:filled});}
+
+const AXES = {
+  LE:{name:"Lecture",         color:"#3f7d56", shape:"square"},
+  SP:{name:"Sport",           color:"#b05a3e", shape:"triangle"},
+  LG:{name:"Langue",          color:"#66823c", shape:"circle"},
+  CR:{name:"Esprit critique", color:"#a84e78", shape:"losange"},
+  PR:{name:"Projet",          color:"#5f60a8", shape:"quart"},
+  AP:{name:"Apprentissage",   color:"#93743a", shape:"demi"},
+  MA:{name:"Mathématiques",   color:"#37817d", shape:"diamant"},
+  SC:{name:"Science",         color:"#41729f", shape:"anneau"},
+  SO:{name:"Sortie",          color:"#8f5699", shape:"croix"}
+};
+const AXORDER = Object.keys(AXES);
+
+const QUESTIONS = [
+  "Qu’est-ce que j’ai commencé aujourd’hui, et que je dois finir ?",
+  "À quoi ai-je dit non aujourd’hui ?",
+  "Qu’est-ce qui m’a demandé le plus de discipline ?",
+  "Qu’ai-je appris que je ne savais pas hier ?",
+  "Où ai-je perdu du temps, et pourquoi ?",
+  "Quelle promesse me suis-je tenue aujourd’hui ?",
+  "Qu’est-ce que je referais différemment ?"
+];
+const INTENTIONS = [
+  "Commencer petit, mais finir entièrement.",
+  "Le plus dur d’abord.",
+  "Un refus vaut une victoire.",
+  "Penser par moi-même, aujourd’hui encore.",
+  "La régularité bat l’intensité.",
+  "Ce que je contrôle : mes gestes.",
+  "Finir ce que j’ai commencé hier."
+];
+
+/* ---------- stockage universel ---------- */
+const KEY="carnet_atelier_v2";
+const store = {
+  mode:"memory", mem:null,
+  async load(){
+    // 1. artefact Claude
+    if(window.storage && window.storage.get){
+      try{ const r=await window.storage.get(KEY); this.mode="artifact";
+           return r&&r.value?JSON.parse(r.value):null; }
+      catch(e){ if(String(e).includes("not")||true){ this.mode="artifact"; return null; } }
+    }
+    // 2. localStorage (PWA / fichier local)
+    try{ const v=localStorage.getItem(KEY); this.mode="local";
+         return v?JSON.parse(v):null; }catch(e){}
+    this.mode="memory"; return this.mem?JSON.parse(this.mem):null;
+  },
+  async save(data){
+    const v=JSON.stringify(data);
+    if(this.mode==="artifact"){ try{ await window.storage.set(KEY,v); return; }catch(e){} }
+    if(this.mode==="local"){ try{ localStorage.setItem(KEY,v); return; }catch(e){} }
+    this.mem=v;
+  }
+};
+
+const today = ()=>new Date().toISOString().slice(0,10);
+function dkey(offset){const d=new Date(today());d.setDate(d.getDate()+offset);return d.toISOString().slice(0,10);}
+function defaultState(){
+  return {
+    start:today(),
+    habits:[
+      {id:"h1",axe:"LE",name:"Lire 20 minutes",pts:3,dur:20,why:"Parce que penser par soi-même est ce qui me restera quand tout sera automatisé.",when:"Chaque soir, avant le coucher.",goal:"Finir 24 livres cette année.",gain:"Clarté, vocabulaire, attention qui tient. Difficile à manipuler.",loss:"La pensée se ramollit, je subis l’info au lieu de la choisir."},
+      {id:"h2",axe:"SP",name:"Mobilité 10 min",pts:2,dur:10,why:"Un corps raide finit par penser raide.",when:"Le matin, au réveil.",goal:"Toucher mes orteils jambes tendues.",gain:"Énergie, posture, moins de douleurs.",loss:"Raideur qui s’installe, excuses qui s’accumulent."},
+      {id:"h3",axe:"LG",name:"Réviser 15 mots d’anglais",pts:2,dur:10,why:"L’anglais est la clé de 90% de ce que je veux apprendre.",when:"Pause de midi.",goal:"Tenir une conversation technique fluide.",gain:"Accès direct aux meilleures ressources.",loss:"Dépendre des traductions, rester en retard d’une info."},
+      {id:"h4",axe:"CR",name:"Décortiquer un raisonnement",pts:4,dur:15,why:"Pour ne jamais avaler une idée sans l’avoir mâchée.",when:"Le soir, sur un article ou un débat.",goal:"Détecter un sophisme en temps réel.",gain:"Je deviens difficile à manipuler.",loss:"Je subis les opinions des autres."},
+      {id:"h5",axe:"PR",name:"30 min sur le projet",pts:3,dur:30,why:"Un projet fini vaut cent idées.",when:"Après le dîner.",goal:"Livrer une v1 utilisable ce trimestre.",gain:"Preuve concrète, confiance, momentum.",loss:"Encore un projet mort dans un tiroir."}
+    ],
+    resists:[
+      {id:"r1",name:"Pas de scroll sans but",pts:3},
+      {id:"r2",name:"Me coucher avant minuit",pts:2}
+    ],
+    log:{}, rlog:{}, notes:{}, journal:{}, seal:{}, repaired:{}, rewarded:{},
+    theme:"auto",
+    milestones:[
+      {d:"À venir", t:"7 jours de chaîne complète", done:false},
+      {d:"À venir", t:"1ᵉʳ axe au niveau N3", done:false},
+      {d:"À venir", t:"30 journées scellées", done:false},
+      {d:"À venir", t:"100 jours de discipline", done:false}
+    ]
+  };
+}
+let S=defaultState();
+let saveTimer=null;
+function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>store.save(S),250); }
+
+/* ---------- métriques ---------- */
+const $=s=>document.querySelector(s);
+const dayNumber = ()=>Math.max(1,Math.floor((new Date(today())-new Date(S.start))/864e5)+1);
+const doneToday = id => !!(S.log[today()]&&S.log[today()][id]);
+const rDoneToday = id => !!(S.rlog[today()]&&S.rlog[today()][id]);
+function axePoints(axe){let p=0;for(const d in S.log)for(const h of S.habits)
+  if(h.axe===axe&&S.log[d][h.id]===true)p+=h.pts;return p;}
+function totalPoints(){let p=0;
+  for(const d in S.log)for(const h of S.habits)if(S.log[d][h.id]===true)p+=h.pts;
+  for(const d in S.rlog)for(const r of S.resists)if(S.rlog[d][r.id])p+=r.pts;
+  p+=Object.keys(S.seal).length*2;
+  return p;}
+function level(pts){return pts>=200?"N4":pts>=100?"N3":pts>=40?"N2":"N1";}
+function levelNum(pts){return pts>=200?4:pts>=100?3:pts>=40?2:1;}
+function streak(hid){
+  let n=0,d=new Date(today());
+  if(!doneToday(hid))d.setDate(d.getDate()-1);
+  for(;;){const k=d.toISOString().slice(0,10);
+    if(S.log[k]&&S.log[k][hid]){n++;d.setDate(d.getDate()-1);}else break;}
+  return n;
+}
+function axeStreak(axe){return Math.max(0,...S.habits.filter(h=>h.axe===axe).map(h=>streak(h.id)));}
+function dayRatio(k){const t=S.habits.length;if(!t)return 0;
+  let n=0;S.habits.forEach(h=>{if(S.log[k]&&S.log[k][h.id])n++;});return n/t;}
+function frDate(){return new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})
+  .replace(/^./,c=>c.toUpperCase());}
+function dow(){return new Date().getDay();}
+function toast(txt){const t=$("#toast");t.textContent=txt;t.classList.add("show");
+  clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove("show"),1600);}
+function hide(id){document.getElementById(id).classList.remove("show");}
+function reward(n,k,cap){$("#rwN").textContent=n;$("#rwK").textContent=k;$("#rwCap").textContent=cap;
+  const r=$("#reward");r.classList.remove("show");void r.offsetWidth;r.classList.add("show");}
+
+/* ---------- thème : l'app suit ta journée ---------- */
+function applyTheme(){
+  const h=new Date().getHours();
+  const dark = S.theme==="sombre" || (S.theme==="auto" && (h>=19||h<6));
+  document.documentElement.dataset.theme = dark?"dark":"";
+  const m=document.querySelector('meta[name="theme-color"]');
+  if(m)m.content=dark?"#16130d":"#f2ecdf";
+}
+
+/* ---------- navigation ---------- */
+let current="jour",currentAxe=null,currentHabit=null;
+function go(name,opts={}){
+  if(name===current&&!opts.force)return;
+  const wipe=$("#wipe");
+  wipe.style.background=opts.color||"#b05a3e";
+  wipe.classList.remove("go");void wipe.offsetWidth;wipe.classList.add("go");
+  setTimeout(()=>{
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    $("#scr-"+name).classList.add("active");
+    $("#scr-"+name).scrollTop=0;
+    current=name;
+    document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===name));
+    render(name);
+  },280);
+}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ---------- JOUR ---------- */
+function renderJour(){
+  const el=$("#scr-jour");
+  const habits=S.habits;
+  const done=habits.filter(h=>doneToday(h.id)).length;
+  const first=habits.find(h=>!doneToday(h.id));
+  const pct=habits.length?Math.round(done/habits.length*100):0;
+  const y=dkey(-1);
+  const missedY=dayNumber()>1&&!S.repaired[y]
+    ?habits.filter(h=>!(S.log[y]&&S.log[y][h.id])):[];
+  el.innerHTML=`
+    <div class="dayhead">
+      <div>
+        <div class="tag">${frDate()}</div>
+        <div class="n serif">Jour ${dayNumber()}</div>
+      </div>
+      <div class="meta">
+        <div class="pct serif">${pct}<span style="font-size:15px">%</span></div>
+        <div class="tag" style="font-size:8px">de la chaîne</div>
+      </div>
+    </div>
+
+    <div class="chain" aria-label="Chaîne du jour">
+      ${habits.map((h,i)=>{
+        const d=doneToday(h.id);
+        return `${i>0?`<div class="lk ${d&&doneToday(habits[i-1].id)?'on':''}"></div>`:""}
+        <button class="cell" aria-label="${h.name}" onclick="openHabit('${h.id}')">
+          <span class="${d?'fillin':''}">${shape(h.axe,26,d)}</span>
+        </button>`;}).join("")}
+      <div class="lk ${done===habits.length&&habits.length?'on':''}"></div>
+      <div class="cell" title="Sceau du soir">
+        ${S.seal[today()]
+          ?`<span class="fillin">${SHAPES.losange({s:26,c:"var(--ap)",f:true})}</span>`
+          :SHAPES.losange({s:26,c:"var(--mut2)",f:false})}
+      </div>
+    </div>
+    <div class="tag" style="font-size:9px;margin-top:8px">La chaîne du jour · chaque forme est un geste · le losange final est le sceau du soir</div>
+
+    <div class="intent">
+      <div style="margin-top:6px;flex:none">${SHAPES.triangle({s:18,c:"var(--sp)",f:true})}</div>
+      <div class="q">« ${INTENTIONS[dow()]} »</div>
+    </div>
+
+    ${first?`
+    <button class="firstcard" onclick="openHabit('${first.id}')">
+      <div class="k">Ta première action</div>
+      <div class="t">${first.name}</div>
+      <div class="row">
+        <span style="width:22px;height:22px;border:2px solid currentColor;flex:none"
+          onclick="event.stopPropagation();toggleHabit('${first.id}')"></span>
+        <div class="hint">Commence par celle-ci. Le reste suivra.</div>
+        <div class="mono" style="font-size:13px">+${first.pts}</div>
+      </div>
+    </button>`:`
+    <div class="firstcard" style="background:var(--le);color:#f2f6f0">
+      <div class="k" style="opacity:.9">Chaîne complète</div>
+      <div class="t">Tout est fait. ${S.seal[today()]?"Journée scellée ✓":"Va sceller ta journée."}</div>
+      ${S.seal[today()]?"":`<div class="row"><button class="mono" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:2px solid #f2f6f0;padding:9px 14px;color:#f2f6f0" onclick="event.stopPropagation();go('journal')">Ouvrir le journal →</button></div>`}
+    </div>`}
+
+    ${missedY.length&&missedY.length<habits.length?`
+    <div class="repair">
+      <div class="tag" style="color:var(--danger);margin-bottom:6px">Chaîne rompue hier</div>
+      <div class="t">${missedY.length} geste${missedY.length>1?"s":""} manqué${missedY.length>1?"s":""} hier (${missedY.map(h=>h.name).join(", ")}). Tu peux réparer la chaîne : elle survit, mais sans les points.</div>
+      <button class="btn" style="margin-top:12px;font-size:13px" onclick="repairYesterday()">Réparer hier · chaîne sauvée, 0 pt</button>
+    </div>`:""}
+
+    <div class="sect">Le reste du jour</div>
+    <div>${habits.map(h=>habitRow(h)).join("")}</div>
+
+    <div class="sect">Résister · chaque refus rapporte</div>
+    <div class="resist">
+      ${S.resists.map(r=>`
+        <button class="${rDoneToday(r.id)?'done':''}" onclick="toggleResist('${r.id}')">
+          <div>${r.name}</div>
+          <span class="rp">+${r.pts} ${rDoneToday(r.id)?'✓ tenu':''}</span>
+        </button>`).join("")}
+    </div>
+
+    <div class="sect">Compagnon</div>
+    <button class="btn" style="width:100%;justify-content:flex-start" onclick="go('compagnon')">
+      <span style="width:20px;height:20px;border:3px solid var(--ink);border-radius:50%;flex:none"></span>
+      <span style="flex:1;font-size:14px">Forger une habitude : il te demandera ton pourquoi.</span>
+      <span class="mono" style="font-size:12px;color:var(--mut)">→</span>
+    </button>
+
+    <div style="display:flex;justify-content:space-between;margin-top:28px;padding-top:16px;border-top:2px solid var(--line)">
+      <div><div class="serif" style="font-size:32px;color:var(--le)">${Object.keys(S.seal).length}</div><div class="tag" style="font-size:8px">journées scellées</div></div>
+      <div style="text-align:right"><div class="serif" style="font-size:32px">${totalPoints()}</div><div class="tag" style="font-size:8px">points cumulés</div></div>
+    </div>`;
+}
+function habitRow(h){
+  const d=doneToday(h.id);
+  return `
+  <div class="hrow ${d?'done':''}" id="row-${h.id}">
+    <button class="shape" aria-label="Cocher ${h.name}" onclick="toggleHabit('${h.id}')">
+      ${d?`<div class="checkmark" style="width:22px;height:22px;background:${AXES[h.axe].color};display:flex;align-items:center;justify-content:center;color:#fdfcf8;font-size:14px">✓</div>`
+         :shape(h.axe,20,false)}
+    </button>
+    <button style="flex:1;min-width:0" onclick="openHabit('${h.id}')">
+      <div class="name">${h.name}</div>
+      <div class="sub2">${AXES[h.axe].name} · +${h.pts} · ${h.dur||15} min</div>
+    </button>
+    ${d?"":`<button class="fbtn" onclick="startFocus('${h.id}')" aria-label="Mode focus">▶ focus</button>`}
+    <div class="p">+${h.pts}<span class="fly">+${h.pts}</span></div>
+  </div>`;
+}
+
+/* ---------- actions ---------- */
+function toggleHabit(id){
+  const t=today();S.log[t]=S.log[t]||{};
+  if(S.log[t][id]){delete S.log[t][id];save();rerender();return;}
+  S.log[t][id]=true;save();
+  const h=S.habits.find(x=>x.id===id);
+  const row=document.getElementById("row-"+id);
+  if(row){const fly=row.querySelector(".fly");
+    if(fly){fly.classList.remove("go");void fly.offsetWidth;fly.classList.add("go");}}
+  toast(`+${h.pts} · ${AXES[h.axe].name}`);
+  setTimeout(rerender,row?620:0);
+  const st=streak(id);
+  if((st===7||st===30||st===100)&&S.rewarded[id]!==st){
+    S.rewarded[id]=st;save();
+    setTimeout(()=>reward(st,"jours",`${st} jours d’affilée : ${h.name} !`),800);
+  }
+  const p=axePoints(h.axe);
+  if([40,100,200].some(th=>p>=th&&p-h.pts<th)){
+    setTimeout(()=>reward(level(p),"maturité",`${AXES[h.axe].name} grandit : niveau ${level(p)} !`),900);
+  }
+}
+function toggleResist(id){
+  const t=today();S.rlog[t]=S.rlog[t]||{};
+  if(S.rlog[t][id]){delete S.rlog[t][id];}
+  else{S.rlog[t][id]=true;const r=S.resists.find(x=>x.id===id);toast(`+${r.pts} · refus tenu`);}
+  save();rerender();
+}
+function repairYesterday(){
+  const y=dkey(-1);S.log[y]=S.log[y]||{};
+  S.habits.forEach(h=>{if(!S.log[y][h.id])S.log[y][h.id]="rep";});
+  S.repaired[y]=true;save();
+  toast("Chaîne réparée · les jours comptent, pas les points");
+  rerender();
+}
+function rerender(){render(current);}
+
+/* ---------- AXES ---------- */
+const POS=[[26,10],[148,2],[252,22],[42,122],[156,112],[258,120],[36,240],[150,244],[258,242]];
+function renderAxes(){
+  const el=$("#scr-axes");
+  el.innerHTML=`
+    <div class="serif" style="font-size:38px;line-height:1">Tes axes</div>
+    <p style="font-size:13px;color:var(--mut);margin:8px 0 0;line-height:1.45">La taille de la forme, c’est sa maturité. Touche une forme pour entrer.</p>
+    <div class="constel" id="constel"></div>
+    <div class="sect">Priorité du moment</div>
+    <div class="prio" id="prio"></div>
+    <div class="tag" style="margin-top:20px;font-size:9px;line-height:1.6">CODE · SPÉCIMEN · MATURITÉ<br>Maintiens tes gestes : chaque forme grandit avec toi.</div>`;
+  const c=$("#constel");
+  AXORDER.forEach((id,i)=>{
+    const pts=axePoints(id),lv=levelNum(pts),size=28+lv*11;
+    const n=document.createElement("button");
+    n.className="axnode";n.style.left=POS[i][0]+"px";n.style.top=POS[i][1]+"px";
+    n.style.animationDelay=(i*0.1)+"s";
+    n.innerHTML=`<div class="flo" style="animation-delay:${-i*.6}s">${shape(id,size,true)}</div>
+                 <div class="cap">${id} · ${level(pts)}</div>`;
+    n.onclick=()=>openAxe(id);
+    c.appendChild(n);
+    requestAnimationFrame(()=>n.classList.add("in"));
+  });
+  const top=[...AXORDER].sort((a,b)=>axePoints(b)-axePoints(a)).slice(0,3);
+  $("#prio").innerHTML=top.map(id=>`
+    <button onclick="openAxe('${id}')">${shape(id,15,true)}<span>${AXES[id].name.split(" ")[0]}</span></button>`).join("");
+}
+
+/* ---------- AXE DÉTAIL ---------- */
+function openAxe(id){currentAxe=id;go("axe",{color:AXES[id].color,force:true});}
+function renderAxe(){
+  const id=currentAxe||"LE",a=AXES[id];
+  const pts=axePoints(id),st=axeStreak(id);
+  const habs=S.habits.filter(h=>h.axe===id);
+  const bars=[];const d=new Date(today());
+  for(let i=13;i>=0;i--){
+    const dd=new Date(d);dd.setDate(d.getDate()-i);
+    const k=dd.toISOString().slice(0,10);
+    let n=0;habs.forEach(h=>{if(S.log[k]&&S.log[k][h.id])n++;});
+    bars.push(habs.length?n/habs.length:0);
+  }
+  const badges=[
+    {v:"7",k:"7 jours",on:st>=7},
+    {v:"1ᵉ",k:"1ᵉʳ jalon",on:pts>=20,round:true},
+    {v:"∅IA",k:"sans ia",on:pts>=50,rot:true},
+    {v:"30",k:"30 jours",on:st>=30,dash:true}
+  ];
+  $("#scr-axe").innerHTML=`
+    <div class="axhead" style="background:${a.color}">
+      <div style="position:absolute;top:-50px;right:-50px;width:160px;height:160px;background:rgba(255,255,255,.12);pointer-events:none"></div>
+      <div style="position:relative">
+        <button class="backbtn" onclick="go('axes',{force:true})">← Tes axes</button>
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="flex:none;filter:brightness(0) invert(1)">${shape(id,36,true)}</div>
+          <div>
+            <div class="mono" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.85">${id} · Spécimen ${String(AXORDER.indexOf(id)+1).padStart(2,"0")}</div>
+            <div class="serif" style="font-size:38px;line-height:.95">${a.name}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:26px;margin-top:18px">
+          <div class="stat"><div class="v">${st}</div><div class="k">jours d’affilée</div></div>
+          <div class="stat"><div class="v">${pts}</div><div class="k">points</div></div>
+          <div class="stat"><div class="v">${level(pts)}</div><div class="k">maturité</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sect">Note · aujourd’hui</div>
+    <textarea class="note" placeholder="Une phrase, une idée, une citation à creuser…"
+      onchange="S.notes['${id}']=this.value;save()">${S.notes[id]||""}</textarea>
+
+    <div class="sect">Habitudes</div>
+    ${habs.length?habs.map(h=>habitRow(h)).join(""):`<div style="font-size:14px;color:var(--mut)">Aucune habitude ici. Le Compagnon peut t’aider à en forger une.</div>`}
+    <button class="btn" style="margin-top:14px;font-size:13px" onclick="startForge('${id}')">+ Forger une habitude</button>
+
+    <div class="sect">Récompenses</div>
+    <div style="display:flex;gap:12px">
+      ${badges.map(b=>`
+        <div style="text-align:center;${b.on?'':'opacity:.4'}">
+          <div class="badge" style="${b.rot?'transform:rotate(45deg);':''}${b.round?'border-radius:50%;':''}
+            ${b.dash?'border-style:dashed;color:var(--mut)':`background:${b.on?a.color:'transparent'};color:${b.on?'#fdfcf8':'var(--ink)'}`}">
+            <span style="${b.rot?'transform:rotate(-45deg);':''}${b.v==='∅IA'?"font-family:'Space Mono',monospace;font-size:10px;font-weight:700":''}">${b.v}</span>
+          </div>
+          <div class="tag" style="font-size:8px;margin-top:5px">${b.k}</div>
+        </div>`).join("")}
+    </div>
+
+    <div class="sect">14 derniers jours</div>
+    <div class="bars">
+      ${bars.map((v,i)=>`<div style="height:${Math.max(8,v*100)}%;background:${v===0?'var(--hair2)':v<0.6?'var(--mut2)':v<1?'color-mix(in srgb,'+a.color+' 55%,transparent)':a.color};animation-delay:${i*.04}s"></div>`).join("")}
+    </div>`;
+}
+
+/* ---------- HABITUDE ---------- */
+function openHabit(id){currentHabit=id;const h=S.habits.find(x=>x.id===id);go("habit",{color:AXES[h.axe].color,force:true});}
+function renderHabit(){
+  const h=S.habits.find(x=>x.id===currentHabit)||S.habits[0];
+  const a=AXES[h.axe],st=streak(h.id),d=doneToday(h.id);
+  const lostPts=st*h.pts;
+  $("#scr-habit").innerHTML=`
+    <button class="backbtn" style="color:var(--ink2)" onclick="go('jour',{force:true})">← Retour</button>
+    <div style="display:flex;align-items:center;gap:12px">${shape(h.axe,24,true)}
+      <div class="mono" style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:${a.color}">${h.axe} · Habitude</div>
+    </div>
+    <div class="serif" style="font-size:36px;line-height:1.02;margin-top:8px">${h.name}</div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <span class="mono" style="font-size:11px;border:2px solid var(--line);padding:5px 10px">+${h.pts} pts · quotidien</span>
+      <button class="mono" style="font-size:11px;border:2px solid var(--line);background:var(--ink);color:var(--paper);padding:5px 10px" onclick="startFocus('${h.id}')">▶ Focus ${h.dur||15} min</button>
+    </div>
+
+    <div style="margin-top:24px">
+      <div class="tag" style="margin-bottom:6px">Pourquoi</div>
+      <div class="serif" style="font-style:italic;font-size:21px;line-height:1.3">${h.why}</div>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:18px">
+      <div style="flex:1"><div class="tag" style="margin-bottom:5px">Quand</div><div style="font-size:15px;line-height:1.4">${h.when}</div></div>
+      <div style="flex:1"><div class="tag" style="margin-bottom:5px">À quelle fin</div><div style="font-size:15px;line-height:1.4">${h.goal}</div></div>
+    </div>
+
+    <div class="gainloss">
+      <div style="background:${a.color}">
+        <div class="k">Je gagne</div><div class="t">${h.gain}</div>
+      </div>
+      <div style="background:var(--sp)">
+        <div class="k">Je perds</div><div class="t">${h.loss}</div>
+      </div>
+    </div>
+
+    <div class="cost">
+      <div class="n">${st}</div>
+      <div style="flex:1;font-size:13px;line-height:1.4;color:var(--ink2)">${st>0?`jours tenus. Rompre la chaîne, c’est <strong>−${lostPts} pts</strong> de momentum et la forme qui rétrécit.`:`jour tenu pour l’instant. Chaque coche augmente le coût d’abandon.`}</div>
+    </div>
+
+    <button class="bigcta" onclick="toggleHabit('${h.id}')">
+      <div class="box">${d?'<span class="checkmark" style="font-size:14px">✓</span>':''}</div>
+      <div style="flex:1;font-size:16px">${d?'Fait aujourd’hui, bien joué':'Marquer comme fait aujourd’hui'}</div>
+      <div class="mono" style="font-size:13px;opacity:.8">+${h.pts}</div>
+    </button>
+    <p style="font-size:13px;color:var(--mut);line-height:1.5;margin-top:16px;font-style:italic">Chaque action que tu crées te demandera son pourquoi. Pas de pourquoi, pas d’action : c’est la règle.</p>`;
+}
+
+/* ---------- MODE FOCUS ---------- */
+let F=null;
+function startFocus(id){
+  const h=S.habits.find(x=>x.id===id);if(!h)return;
+  const dur=(h.dur||15)*60;
+  F={id,left:dur,total:dur,paused:false,timer:null};
+  $("#fname").textContent=h.name;
+  $("#fwhy").textContent="« "+h.why+" »";
+  $("#fshape").innerHTML=shape(h.axe,34,true);
+  $("#fring").style.setProperty("--fc",AXES[h.axe].color);
+  $("#fpause").textContent="Pause";
+  updFocus();
+  $("#focus").classList.add("show");
+  F.timer=setInterval(()=>{
+    if(F.paused)return;
+    F.left--;updFocus();
+    if(F.left<=0)focusStop(true);
+  },1000);
+}
+function updFocus(){
+  const m=Math.floor(F.left/60),s=F.left%60;
+  $("#ftime").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  $("#fring").style.setProperty("--fp",(100*(1-F.left/F.total))+"%");
+}
+function focusPause(){F.paused=!F.paused;$("#fpause").textContent=F.paused?"Reprendre":"Pause";}
+function focusStop(done){
+  clearInterval(F.timer);
+  $("#focus").classList.remove("show");
+  if(done&&!doneToday(F.id)){toggleHabit(F.id);}
+  else if(!done){toast("Séance abandonnée · la forme t’attend");}
+  F=null;
+}
+
+/* ---------- JOURNAL + SCEAU ---------- */
+function renderJournal(){
+  const t=today(),q=QUESTIONS[dow()];
+  const entries=Object.entries(S.journal).filter(([d])=>d!==t)
+    .sort((a,b)=>b[0]<a[0]?-1:1).slice(0,14);
+  const past=entries.map(([d,txt],i)=>{
+    const ax=AXORDER[i%9];
+    const dd=new Date(d+"T12:00").toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+    return `<div class="jpast">
+      <div style="margin-top:5px;flex:none">${shape(ax,14,true)}</div>
+      <div><div class="mono" style="font-size:9px;text-transform:uppercase;color:var(--mut2)">${dd} ${S.seal[d]?"· scellée ◆":""}</div>
+      <div style="font-size:15px;line-height:1.5;color:var(--ink2)">« ${txt} »</div></div></div>`;
+  }).join("");
+  const sealed=!!S.seal[t];
+  $("#scr-journal").innerHTML=`
+    <div class="serif" style="font-size:38px;line-height:1">Journal</div>
+    <p style="font-size:13px;color:var(--mut);margin:8px 0 18px;line-height:1.45">Une question chaque soir. Puis tu scelles ta journée.</p>
+    <div class="jcard">
+      <div style="position:absolute;bottom:-26px;right:-26px;width:80px;height:80px;background:rgba(255,255,255,.12);transform:rotate(45deg);pointer-events:none"></div>
+      <div style="position:relative">
+        <div class="mono" style="font-size:9px;letter-spacing:.14em;text-transform:uppercase;opacity:.85">Question du soir · ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</div>
+        <div class="serif" style="font-style:italic;font-size:21px;line-height:1.3;margin:8px 0 12px">${q}</div>
+        <textarea id="jtxt" placeholder="Écris ici. Quelques lignes suffisent.">${S.journal[t]||""}</textarea>
+        <button class="mono" style="margin-top:10px;background:#1c1914;color:#f2ecdf;padding:9px 16px;font-size:12px" onclick="saveJournal()">Garder la trace ${S.journal[t]?'· enregistré ✓':''}</button>
+      </div>
+    </div>
+    <div class="sealrow">
+      ${sealed
+        ?`<div class="btn" style="pointer-events:none">${SHAPES.losange({s:16,c:"var(--ap)",f:true})} Journée scellée ✓</div>`
+        :`<button class="btn ink" onclick="sealDay()">${SHAPES.losange({s:16,c:"currentColor",f:false})} Sceller la journée · +2</button>`}
+      <div style="font-size:12px;color:var(--mut);line-height:1.4;flex:1">Le sceau ferme le jour : il marque l’empreinte, quoi qu’il se soit passé.</div>
+    </div>
+    <div class="sect">Avant</div>
+    ${past||`<div style="font-size:14px;color:var(--mut)">Tes entrées passées apparaîtront ici. La première s’écrit ce soir.</div>`}`;
+}
+function saveJournal(){
+  const v=$("#jtxt").value.trim();
+  if(v){S.journal[today()]=v;save();toast("Journal enregistré ✓");}
+  else{delete S.journal[today()];save();}
+  renderJournal();
+}
+function sealDay(){
+  S.seal[today()]=true;save();
+  $("#sealDay").textContent="J·"+dayNumber();
+  const o=$("#sealov");o.classList.remove("show");void o.offsetWidth;o.classList.add("show");
+  renderJournal();
+}
+
+/* ---------- ÉVOLUTION ---------- */
+function renderEvo(){
+  const nDone=Object.values(S.log).reduce((a,d)=>a+Object.values(d).filter(v=>v===true).length,0);
+  const nRes=Object.values(S.rlog).reduce((a,d)=>a+Object.keys(d).length,0);
+  const nJour=Object.keys(S.journal).length,nSeal=Object.keys(S.seal).length;
+  const vals=[
+    ["Discipline",Math.min(99,30+nDone*2),"var(--sp)"],
+    ["Résilience",Math.min(99,25+Math.max(0,...S.habits.map(h=>streak(h.id)))*5),"var(--ap)"],
+    ["Engagement (finir)",Math.min(99,28+nDone*2+nSeal*3),"var(--le)"],
+    ["Contrôle de soi",Math.min(99,30+nRes*6),"var(--sc)"],
+    ["Positivité",Math.min(99,35+nJour*4),"var(--cr)"]
+  ];
+  // revue de la semaine
+  let wDone=0,wTot=0,perAxe={};
+  for(let i=6;i>=0;i--){const k=dkey(-i);
+    S.habits.forEach(h=>{wTot++;if(S.log[k]&&S.log[k][h.id]){wDone++;
+      if(S.log[k][h.id]===true)perAxe[h.axe]=(perAxe[h.axe]||0)+h.pts;}});}
+  const wPct=wTot?Math.round(wDone/wTot*100):0;
+  const axesWith=[...new Set(S.habits.map(h=>h.axe))];
+  const best=axesWith.sort((a,b)=>(perAxe[b]||0)-(perAxe[a]||0))[0];
+  const worst=axesWith.sort((a,b)=>(perAxe[a]||0)-(perAxe[b]||0))[0];
+  // heatmap 12 semaines (84 jours), colonnes de 14
+  const cells=[];
+  for(let i=83;i>=0;i--){const k=dkey(-i);cells.push({k,r:dayRatio(k),s:!!S.seal[k]});}
+  // strates par mois
+  const months=[];const now=new Date();
+  for(let i=4;i>=0;i--){const m=new Date(now.getFullYear(),now.getMonth()-i,1);
+    months.push({k:m.toISOString().slice(0,7),l:m.toLocaleDateString('fr-FR',{month:'short'}).replace('.','').toUpperCase()});}
+  const strat=months.map(m=>{const per={};
+    for(const d in S.log)if(d.startsWith(m.k))
+      for(const h of S.habits)if(S.log[d][h.id]===true)per[h.axe]=(per[h.axe]||0)+h.pts;
+    return per;});
+  const maxTot=Math.max(1,...strat.map(p=>Object.values(p).reduce((a,b)=>a+b,0)));
+  $("#scr-evo").innerHTML=`
+    <div class="serif" style="font-size:38px;line-height:1">Mon évolution</div>
+    <p style="font-size:13px;color:var(--mut);margin:8px 0 0;line-height:1.45">Les strates que tu déposes, mois après mois.</p>
+
+    <div class="sect">Revue de la semaine</div>
+    <div class="review">
+      <div style="display:flex;align-items:flex-end;gap:16px">
+        <div class="big">${wPct}%</div>
+        <div style="font-size:13px;line-height:1.45;color:var(--ink2);padding-bottom:4px">de tes gestes tenus sur 7 jours.</div>
+      </div>
+      <div style="display:flex;gap:16px;margin-top:14px;font-size:13px;line-height:1.5">
+        <div style="flex:1;display:flex;gap:9px;align-items:flex-start">${best?shape(best,15,true):""}<span><strong>${best?AXES[best].name:""}</strong> porte ta semaine.</span></div>
+        <div style="flex:1;display:flex;gap:9px;align-items:flex-start">${worst?shape(worst,15,false):""}<span><strong>${worst?AXES[worst].name:""}</strong> attend ton retour.</span></div>
+      </div>
+    </div>
+
+    <div class="sect">Empreinte · 12 dernières semaines</div>
+    <div class="heat">
+      ${cells.map(c=>`<div class="${c.s?'sealed':''}" title="${c.k}"
+        style="${c.r>0?`background:color-mix(in srgb, var(--le) ${Math.round(25+c.r*75)}%, transparent)`:""}"></div>`).join("")}
+    </div>
+    <div class="tag" style="font-size:8px;margin-top:8px">intensité = gestes tenus · contour = journée scellée</div>
+
+    <div class="sect">Tes valeurs</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      ${vals.map(([n,v,c])=>`
+        <div class="valrow">
+          <div class="lbl2"><span>${n}</span><span class="mono" style="color:var(--mut);font-size:12px">${v}</span></div>
+          <div class="cells">${Array.from({length:14},(_,i)=>`<div style="${i<Math.round(v/100*14)?`background:${c}`:''}"></div>`).join("")}</div>
+        </div>`).join("")}
+    </div>
+
+    <div class="sect">Strates par mois</div>
+    <div class="strates">
+      ${strat.map((per,i)=>{
+        const inner=AXORDER.filter(a=>per[a]).map(a=>
+          `<div style="background:${AXES[a].color};height:${Math.max(4,per[a]/maxTot*112)}px"></div>`).join("");
+        return `<div style="animation-delay:${i*.12}s">${inner||`<div style="background:var(--hair2);height:4px"></div>`}</div>`;
+      }).join("")}
+    </div>
+    <div class="mois">${months.map(m=>`<div>${m.l}</div>`).join("")}</div>
+
+    <div class="sect">Tes jalons</div>
+    <div class="jalons">
+      ${S.milestones.map(m=>{
+        const dot=m.done
+          ?`<div class="dot">${SHAPES.losange({s:11,c:"var(--ap)",f:true})}</div>`
+          :`<div class="dot"><span style="width:9px;height:9px;border:2px solid var(--mut);border-radius:50%;display:block"></span></div>`;
+        return `<div class="jalon">${dot}
+          <div class="d">${m.d.toUpperCase()}</div>
+          <div class="t" style="${m.done?'':'color:var(--mut)'}">${m.t}</div></div>`;
+      }).join("")}
+    </div>
+    <p style="font-size:13px;color:var(--mut);line-height:1.5;margin-top:20px;font-style:italic">Chaque couche est un mois de gestes tenus. On ne te montre pas un score froid : on te montre ce que tu as construit.</p>`;
+}
+
+/* ---------- RÉGLAGES ---------- */
+function renderReglages(){
+  const modeLabel={artifact:"Artefact Claude (stockage persistant)",local:"Cet appareil (localStorage)",memory:"Mémoire de session"}[store.mode];
+  $("#scr-reglages").innerHTML=`
+    <button class="backbtn" style="color:var(--ink2)" onclick="go('jour',{force:true})">← Retour</button>
+    <div class="serif" style="font-size:38px;line-height:1">Réglages</div>
+    <div class="sect">Apparence</div>
+    <div class="setrow">
+      <div><div style="font-size:15px">Thème</div><div style="font-size:12px;color:var(--mut)">« Auto » suit ta journée : papier le jour, encre après 19h.</div></div>
+      <select onchange="S.theme=this.value;save();applyTheme();renderReglages()">
+        ${["auto","clair","sombre"].map(t=>`<option value="${t}" ${S.theme===t?"selected":""}>${t}</option>`).join("")}
+      </select>
+    </div>
+    <div class="sect">Tes données</div>
+    <div class="setrow"><div style="font-size:14px">Stockage</div><div class="mono" style="font-size:11px;color:var(--mut)">${modeLabel}</div></div>
+    <div style="margin-top:14px">
+      <button class="btn" style="font-size:13px" onclick="exportData()">Exporter (copier le JSON)</button>
+    </div>
+    <textarea class="io" id="ioBox" style="margin-top:12px" placeholder="Colle ici un export pour restaurer tes données…"></textarea>
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <button class="btn" style="font-size:13px" onclick="importData()">Importer</button>
+      <button class="btn" style="font-size:13px;border-color:var(--danger);color:var(--danger)" onclick="resetData()">Tout effacer</button>
+    </div>
+    <div class="sect">À propos</div>
+    <p style="font-size:13px;color:var(--mut);line-height:1.6">Le carnet d’évolution · v2 « L’Atelier ».<br>
+    Direction Géométrie : chaque axe est une primitive qui grandit avec tes gestes.<br>
+    Fonctionne hors-ligne. Tes données ne quittent pas ton appareil.</p>`;
+}
+function exportData(){
+  const j=JSON.stringify(S);
+  $("#ioBox").value=j;
+  $("#ioBox").select();
+  try{document.execCommand("copy");toast("Export copié ✓");}catch(e){toast("Sélectionne et copie le texte");}
+}
+function importData(){
+  try{const j=JSON.parse($("#ioBox").value);
+    if(!j.habits)throw 0;
+    S=Object.assign(defaultState(),j);save();applyTheme();
+    toast("Données restaurées ✓");go("jour",{force:true});
+  }catch(e){toast("JSON invalide");}
+}
+function resetData(){
+  if($("#scr-reglages").dataset.confirm){S=defaultState();save();applyTheme();toast("Carnet réinitialisé");go("jour",{force:true});}
+  else{$("#scr-reglages").dataset.confirm="1";toast("Appuie encore pour confirmer");
+    setTimeout(()=>delete $("#scr-reglages").dataset.confirm,2500);}
+}
+
+/* ---------- COMPAGNON ---------- */
+let forge=null;
+function chatMsg(html,me){
+  const m=document.createElement("div");
+  m.className="msg"+(me?" me":"");
+  m.innerHTML=(me?"":'<div class="avatar2"></div>')+`<div class="bub">${html}</div>`;
+  $("#chat").appendChild(m);$("#chat").scrollTop=$("#chat").scrollHeight;
+  return m;
+}
+function botSay(html,cb){
+  const t=document.createElement("div");t.className="msg";
+  t.innerHTML='<div class="avatar2"></div><div class="typing"><i></i><i></i><i></i></div>';
+  $("#chat").appendChild(t);$("#chat").scrollTop=$("#chat").scrollHeight;
+  setTimeout(()=>{t.remove();chatMsg(html);cb&&cb();},650+Math.random()*400);
+}
+function renderCompagnon(){
+  if($("#chat").children.length)return;
+  botSay(`Je suis ton miroir : je te pose des questions, jamais je ne décide à ta place. On forge une <strong>nouvelle habitude</strong> ?`,()=>{
+    botSay(`D’abord : quel geste veux-tu tenir ? Écris-le simplement, comme <em>« Lire 20 minutes »</em> ou <em>« Coder 30 min »</em>.`);
+    forge={step:"name",data:{}};
+  });
+}
+function startForge(axe){
+  go("compagnon");
+  setTimeout(()=>{
+    $("#chat").innerHTML="";
+    forge={step:"name",data:{axe}};
+    botSay(`On forge une habitude pour <strong>${AXES[axe].name}</strong>. Quel geste veux-tu tenir ?`);
+  },320);
+}
+function handleChat(){
+  const inp=$("#chatInput"),v=inp.value.trim();
+  if(!v)return;inp.value="";
+  chatMsg(v,true);
+  if(!forge)forge={step:"name",data:{}};
+  const d=forge.data;
+  switch(forge.step){
+    case "name":
+      d.name=v.charAt(0).toUpperCase()+v.slice(1);
+      if(d.axe){forge.step="why";botSay(`« ${d.name} ». Avant le comment : <strong>pourquoi ça compte pour toi</strong> ? Pas de pourquoi, pas d’action.`);}
+      else{forge.step="axe";
+        botSay(`« ${d.name} ». À quel <strong>axe</strong> ça appartient ?`,()=>{
+          chatMsg(`<div class="axpick">${AXORDER.map(a=>
+            `<button onclick="pickAxe('${a}')">${shape(a,13,true)}${AXES[a].name}</button>`).join("")}</div>`);});}
+      break;
+    case "why":
+      d.why=v;forge.step="when";
+      botSay(`Fort. Et <strong>quand</strong>, concrètement ? Un moment précis tient mieux qu’une intention vague.`);
+      break;
+    case "when":
+      d.when=v;forge.step="goal";
+      botSay(`Noté. Dernière question : <strong>à quelle fin</strong> ? Qu’est-ce que ça doit avoir produit dans un an ?`);
+      break;
+    case "goal":
+      d.goal=v;d.pts=3;d.dur=15;
+      d.gain="Ce que tu as décrit : "+d.why;
+      d.loss="Si tu lâches : tu perds ce que ce geste construisait, et la forme rétrécit.";
+      forge.step="confirm";
+      botSay(`Voilà ta carte. Tu valides ?`,()=>{
+        chatMsg(`<div class="proposal">
+          <div style="display:flex;align-items:center;gap:8px">${shape(d.axe,16,true)}
+            <div class="mono" style="font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:${AXES[d.axe].color}">Nouvelle habitude · ${AXES[d.axe].name}</div></div>
+          <div class="serif" style="font-size:20px;margin:6px 0 4px">${d.name}</div>
+          <div style="font-size:13px;color:var(--ink2);line-height:1.4"><em>Pourquoi :</em> ${d.why}<br><em>Quand :</em> ${d.when} · <em>Fin :</em> ${d.goal}</div>
+          <div class="actions">
+            <button style="flex:1;background:var(--ink);color:var(--paper);padding:9px;font-size:13px;text-align:center;border:2px solid var(--line)" onclick="confirmForge()">Créer la carte · +${d.pts}/jour</button>
+            <button style="border:2px solid var(--line);background:var(--card);padding:9px 14px;font-size:13px" onclick="editForge()">Modifier</button>
+          </div></div>`);});
+      break;
+    default:
+      botSay(`Je t’écoute. Pour forger une autre habitude, écris son nom.`);
+      forge={step:"name",data:{}};
+  }
+}
+function pickAxe(a){
+  forge.data.axe=a;forge.step="why";
+  chatMsg(AXES[a].name,true);
+  botSay(`<strong>${AXES[a].name}</strong>, bien. Avant le comment : <strong>pourquoi ça compte pour toi</strong> ?`);
+}
+function confirmForge(){
+  const d=forge.data;
+  S.habits.push({id:"h"+Date.now(),axe:d.axe,name:d.name,pts:d.pts,dur:d.dur,why:d.why,when:d.when,goal:d.goal,gain:d.gain,loss:d.loss});
+  save();forge=null;
+  botSay(`Carte créée. Elle t’attend dans <strong>Aujourd’hui</strong>. Première coche ce soir ?`,()=>{
+    setTimeout(()=>go("jour"),900);});
+  toast("Habitude forgée ✓");
+}
+function editForge(){forge.step="name";botSay(`Reprenons. Quel geste veux-tu tenir ?`);}
+$("#chatSend").onclick=handleChat;
+$("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")handleChat();});
+
+/* ---------- dispatch + boot ---------- */
+function render(name){
+  ({jour:renderJour,axes:renderAxes,axe:renderAxe,habit:renderHabit,journal:renderJournal,
+    evo:renderEvo,compagnon:renderCompagnon,reglages:renderReglages}[name]||renderJour)();
+}
+function navShapes(){
+  $("#nv1").innerHTML=SHAPES.square({s:13,c:"currentColor",f:true});
+  $("#nv2").innerHTML=SHAPES.circle({s:13,c:"currentColor",f:true});
+  $("#nv3").innerHTML=SHAPES.triangle({s:14,c:"currentColor",f:true});
+  $("#nv4").innerHTML=SHAPES.losange({s:14,c:"currentColor",f:true});
+}
+function tick(){const n=new Date();$("#clock").textContent=n.getHours()+":"+String(n.getMinutes()).padStart(2,"0");}
+
+(async function boot(){
+  const loaded=await store.load();
+  if(loaded)S=Object.assign(defaultState(),loaded);
+  applyTheme();navShapes();tick();setInterval(()=>{tick();applyTheme();},30000);
+  render("jour");
+  setTimeout(()=>$("#splash").classList.add("off"),1400);
+  // PWA : service worker seulement si servi en http(s)
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
